@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportJunkie 🎯 — Snipe Radar</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(1200px 800px at 20% -10%, #1b2a4a 0%, #0a0e17 55%),
+                radial-gradient(1000px 700px at 110% 110%, #14343b 0%, transparent 60%), #070a12;
+    color: #e8eef7; min-height: 100vh; padding-bottom: 60px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+  /* ============ LOGIN ============ */
+  #login { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; gap:22px; }
+  #login h1 { font-size: 3.4em; letter-spacing: -1px;
+    background: linear-gradient(90deg,#ff9f43,#ee5253,#ffd32a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #login .sub { color:#8fa3bf; font-size:1.05em; }
+  #login input {
+    background:#101827; border:1px solid #2b3b57; color:#fff; padding:14px 18px; border-radius:12px;
+    font-size:1.1em; width:300px; text-align:center; outline:none;
+  }
+  #login input:focus { border-color:#ff9f43; }
+  #login button {
+    background:linear-gradient(90deg,#ff9f43,#ee5253); border:none; color:#160c02; font-weight:800;
+    padding:14px 34px; border-radius:12px; font-size:1.05em; cursor:pointer; letter-spacing:1px;
+  }
+  #login button:hover { filter:brightness(1.12); }
+  .err { color:#ff6b6b; font-size:.9em; min-height:1.2em; }
+
+  /* ============ HEADER ============ */
+  header { display:flex; align-items:center; justify-content:space-between; padding:26px 0 10px; flex-wrap:wrap; gap:10px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand h1 { font-size:2em; letter-spacing:-.5px;
+    background:linear-gradient(90deg,#ff9f43,#ee5253,#ffd32a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .live-pill { background:#12251c; color:#4cd97b; border:1px solid #1e4d33; padding:5px 12px; border-radius:999px; font-size:.78em; font-weight:700; }
+  .pw-pill { background:#191f2e; color:#8fa3bf; border:1px solid #2b3b57; padding:5px 12px; border-radius:999px; font-size:.78em; }
+  .refresh-note { color:#5f7292; font-size:.78em; }
+
+  /* ============ TABBED NAV ============ */
+  nav { display:flex; gap:8px; margin:14px 0 20px; flex-wrap:wrap; }
+  nav button {
+    background:#121a2a; border:1px solid #243352; color:#aebdd4; padding:10px 18px; border-radius:12px;
+    cursor:pointer; font-size:.95em; font-weight:600;
+  }
+  nav button.active { background:linear-gradient(90deg,#2b1a08,#3a1408); border-color:#ff9f43; color:#ffd8a8; }
+  nav button:hover { border-color:#ff9f43; }
+
+  /* ============ TOP SNIPES ============ */
+  .hero {
+    border:1px solid #3a1f10; border-radius:20px; padding:22px; margin-bottom:22px;
+    background:linear-gradient(135deg, rgba(255,159,67,.09), rgba(238,82,83,.05));
+  }
+  .hero h2 { font-size:1.25em; color:#ffd8a8; margin-bottom:4px; }
+  .hero .why { color:#8fa3bf; font-size:.92em; margin-bottom:14px; }
+  .teams { display:flex; align-items:center; justify-content:center; gap:26px; margin:18px 0; }
+  .team { text-align:center; }
+  .team img { width:96px; height:96px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55)); }
+  .team .nm { font-weight:700; margin-top:6px; }
+  .team .rec { color:#5f7292; font-size:.8em; }
+  .vs { font-size:1.9em; color:#ee5253; font-weight:900; }
+  .snipe-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:16px; }
+  .snipe { background:#101827; border:1px solid #2b3b57; border-radius:14px; padding:14px; }
+  .snipe .type { color:#ff9f43; font-size:.72em; font-weight:800; letter-spacing:1.4px; }
+  .snipe .pick { font-size:1.25em; font-weight:800; margin:6px 0; }
+  .snipe .why { color:#8fa3bf; font-size:.82em; }
+
+  /* ============ LOCK METER ============ */
+  .meter { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .meter-bar { flex:1; height:12px; background:#101827; border-radius:99px; overflow:hidden; border:1px solid #243352; }
+  .meter-fill { height:100%; border-radius:99px; transition: width .5s; }
+  .meter-num { font-weight:800; font-size:1.05em; min-width:52px; text-align:right; }
+
+  /* ============ GAME CARDS GRID ============ */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+  .card {
+    background:#0e1626; border:1px solid #1d2a44; border-radius:18px; padding:18px;
+    transition: transform .15s, border-color .15s;
+  }
+  .card:hover { transform:translateY(-3px); border-color:#ff9f43; }
+  .card.g-S { border-color:#ffd32a; box-shadow:0 0 24px rgba(255,211,42,.08); }
+  .card.g-A { border-color:#ff9f43; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .grade-badge { font-size:1.5em; }
+  .grade-label { font-size:.72em; color:#8fa3bf; letter-spacing:1.5px; font-weight:800; }
+  .sport-tag { background:#121a2a; border:1px solid #243352; border-radius:8px; padding:3px 9px; font-size:.72em; color:#aebdd4; }
+  .matchup { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .side { display:flex; flex-direction:column; align-items:center; gap:6px; width:84px; text-align:center; }
+  .side img { width:56px; height:56px; }
+  .side .ab { font-weight:800; font-size:1.05em; }
+  .side .fav-tag { font-size:.62em; background:#2b1a08; color:#ffb454; border:1px solid #7a4a17; padding:2px 7px; border-radius:99px; font-weight:800; }
+  .mid { text-align:center; }
+  .mid .time { color:#5f7292; font-size:.78em; }
+  .mid .score { font-size:1.5em; font-weight:900; }
+  .mid .live { color:#ff6b6b; font-size:.7em; font-weight:800; letter-spacing:1.5px; }
+  .odds-row { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid #1d2a44; }
+  .odds-item { text-align:center; }
+  .odds-item .k { font-size:.68em; color:#5f7292; letter-spacing:1px; }
+  .odds-item .v { font-weight:800; font-size:1.02em; }
+  .inj-note { margin-top:10px; font-size:.8em; color:#ff8787; background:#1f1216; border:1px solid #3a1f28; padding:7px 10px; border-radius:10px; }
+  .inj-note.ok { color:#4cd97b; background:#0f1f18; border-color:#1e4d33; }
+  .card .meter { margin-top:12px; }
+
+  /* ============ BET MAP ============ */
+  .betmap {
+    background:linear-gradient(160deg,#0e1626,#131c30); border:1px solid #1d2a44; border-radius:20px;
+    padding:20px; margin-bottom:18px;
+  }
+  .betmap h3 { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .betmap h3 img { width:34px; height:34px; }
+  .map-visual { display:flex; align-items:center; justify-content:center; gap:20px; background:#0a0f1c; border:1px solid #1d2a44; border-radius:14px; padding:16px; margin-bottom:12px; }
+  .map-side { text-align:center; width:110px; }
+  .map-side img { width:72px; height:72px; }
+  .map-mid .arr { font-size:1.6em; color:#ff9f43; font-weight:900; }
+  .map-mid .lbl { font-size:.68em; color:#5f7292; letter-spacing:1.4px; }
+  .flow-line { height:3px; flex:1; background:linear-gradient(90deg, transparent, #ff9f43); border-radius:99px; position:relative; }
+  .flow-line::after { content:'▶'; position:absolute; right:-4px; top:-11px; color:#ff9f43; }
+  .snipe-list .snipe { margin-bottom:8px; }
+
+  /* ============ ASCII CHART ============ */
+  .chart { background:#0a0f1c; border:1px solid #1d2a44; border-radius:16px; padding:16px; font-family:'SF Mono',Consolas,monospace; font-size:.85em; color:#4cd97b; white-space:pre; overflow-x:auto; margin-top:20px; }
+
+  /* ============ INJURY BOARD ============ */
+  .inj-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+  .inj-card { background:#0e1626; border:1px solid #1d2a44; border-radius:14px; padding:14px; }
+  .inj-card .st { font-weight:800; font-size:.75em; letter-spacing:1.2px; }
+  .inj-card .st.out { color:#ff6b6b; } .inj-card .st.doubtful { color:#ffa94d; } .inj-card .st.questionable { color:#ffd43b; }
+  .inj-card .pl { font-weight:700; margin:5px 0 2px; font-size:1.05em; }
+  .inj-card .tm { color:#5f7292; font-size:.8em; }
+  .inj-card .dt { color:#8fa3bf; font-size:.8em; margin-top:6px; }
+
+  .empty { text-align:center; color:#5f7292; padding:60px 0; font-size:1.05em; }
+  .empty .big { font-size:3em; margin-bottom:10px; }
+  footer { text-align:center; color:#3d4d68; font-size:.75em; padding:40px 0 0; }
+  @media (max-width:600px){
+    .team img{width:72px;height:72px} .side img{width:44px;height:44px} #login h1{font-size:2.4em}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="wrap">
+  <h1>SPORTJUNKIE 🎯</h1>
+  <div class="sub">Zero-config snipe radar — no API keys, just the house password.</div>
+  <input type="password" id="pw" placeholder="Access password" autocomplete="off">
+  <button onclick="tryLogin()">ENTER THE DESK</button>
+  <div class="err" id="err"></div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" style="display:none">
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>SPORTJUNKIE 🎯</h1>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="live-pill" id="livepill">● SCANNING</span>
+        <span class="refresh-note" id="upd"></span>
+      </div>
+    </header>
+
+    <nav>
+      <button class="active" data-tab="snipes" onclick="setTab('snipes')">🎯 SNIPES</button>
+      <button data-tab="board" onclick="setTab('board')">📋 FULL BOARD</button>
+      <button data-tab="maps" onclick="setTab('maps')">🗺️ BET MAPS</button>
+      <button data-tab="injuries" onclick="setTab('injuries')">🩺 INJURY RADAR</button>
+    </nav>
+
+    <div id="tab-snipes"></div>
+    <div id="tab-board" style="display:none"></div>
+    <div id="tab-maps" style="display:none"></div>
+    <div id="tab-injuries" style="display:none"></div>
+
+    <div class="chart" id="chart"></div>
+
+    <footer>SportJunkie scans ESPN's public feed every 30s — no API keys, no accounts, no reading homework. Bet responsibly: 1-800-GAMBLER</footer>
+  </div>
+</div>
+
+<script>
+let PW = sessionStorage.getItem('sj_pw') || '';
+let TAB = 'snipes';
+let BOARD = null, MAPS = null, INJ = null;
+
+const gradeColor = { S:'#ffd32a', A:'#ff9f43', B:'#4cd97b', C:'#54a0ff', D:'#5f7292' };
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s??''; return d.innerHTML; }
+
+async function tryLogin(){
+  const pw = document.getElementById('pw').value;
+  const r = await fetch('api/board?password='+encodeURIComponent(pw));
+  if (r.status === 200) {
+    PW = pw; sessionStorage.setItem('sj_pw', pw);
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+    loadAll();
+  } else {
+    document.getElementById('err').textContent = '❌ Wrong password — ask the desk owner';
+  }
+}
+document.getElementById('pw').addEventListener('keydown', e => { if(e.key==='Enter') tryLogin(); });
+
+function setTab(t){
+  TAB = t;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab===t));
+  ['snipes','board','maps','injuries'].forEach(x => document.getElementById('tab-'+x).style.display = (x===t)?'block':'none');
+  render();
+}
+
+function fmtTime(iso){
+  try { return new Date(iso).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}); } catch { return iso; }
+}
+function gradeOf(g){ return g.lock.grade; }
+
+// ---------- SNIPES TAB (top 3 hero picks) ----------
+function renderSnipes(){
+  const el = document.getElementById('tab-snipes');
+  if (!BOARD || !BOARD.games.length) { el.innerHTML = emptyState('🔬','Scanning the slate…'); return; }
+  const top = BOARD.games.filter(g=>g.status!=='post').sort((a,b)=>b.lock.score-a.lock.score).slice(0,3);
+  if (!top.length) { el.innerHTML = emptyState('😴','No live angles today. Passing is winning.'); return; }
+
+  el.innerHTML = top.map((g,i) => {
+    const c = gradeColor[g.lock.grade];
+    const inj = g.injuries.filter(x=>x.status==='Out'||x.status==='Doubtful');
+    const injHtml = inj.length
+      ? `<div class="inj-note">🩺 ${esc(inj[0].teamAbbr)}: ${esc(inj[0].player)} — ${esc(inj[0].status)}${inj.length>1?` +${inj.length-1} more`:''}</div>`
+      : `<div class="inj-note ok">✅ No major injuries reported</div>`;
+    return `
+    <div class="hero" style="border-color:${c}44">
+      <h2>#${i+1} SNIPE — ${esc(g.away.abbr)} @ ${esc(g.home.abbr)} <span style="color:${c}">${g.lock.gradeEmoji} ${g.lock.grade}</span></h2>
+      <div class="why">${esc(g.status==='in'?'🔴 LIVE NOW':fmtTime(g.start))} · ${esc(g.odds?.provider||'odds via ESPN')} · ${esc(g.odds?.details||'')}</div>
+      <div class="teams">
+        <div class="team"><img src="${esc(g.away.logo)}" onerror="this.src='https://a.espncdn.com/i/teamlogos/default/500/AAA.png'"><div class="nm">${esc(g.away.name)}</div></div>
+        <div class="vs">VS</div>
+        <div class="team"><img src="${esc(g.home.logo)}" onerror="this.src='https://a.espncdn.com/i/teamlogos/default/500/AAA.png'"><div class="nm">${esc(g.home.name)}</div></div>
+      </div>
+      ${injHtml}
+      ${snipeCards(g)}
+      ${meter(g, c)}
+    </div>`;
+  }).join('');
+}
+
+function snipeCards(g){
+  const fav = g.favoriteAbbr ? (g.home.abbr===g.favoriteAbbr?g.home:(g.away.abbr===g.favoriteAbbr?g.away:null)) : null;
+  const dog = g.favoriteAbbr ? (fav===g.home?g.away:(fav===g.away?g.home:null)) : null;
+  const cards = [];
+  if (g.spread !== null && fav) cards.push({type:'SPREAD', pick:`${fav.abbr} ${(-g.spread)>0?'+':''}${(-g.spread).toFixed(1)}`, why:'Favorite side — line clarity is high'});
+  if (g.total !== null) {
+    const tight = g.lock.parts.find(p=>p.name==='Tightness')?.pts >= 12;
+    cards.push({type:'TOTAL', pick:(tight?`OVER ${g.total}`:`UNDER ${g.total}`), why:tight?'Tight matchup → faster pace':'Blowout risk → edge to under'});
+  }
+  const inj = g.lock.parts.find(p=>p.name==='Injury');
+  if (inj && inj.pts >= 10 && dog) cards.push({type:'DOG ML', pick:`${dog.abbr} ML`, why:inj.note||'Injury pressure on the favorite'});
+  if (!cards.length) cards.push({type:'PASS', pick:'No play', why:'No clean edge — the pass protects the roll'});
+  return `<div class="snipe-cards">${cards.map(c=>`
+    <div class="snipe"><div class="type">${c.type}</div><div class="pick">${esc(c.pick)}</div><div class="why">${esc(c.why)}</div></div>`).join('')}</div>`;
+}
+
+function meter(g, color){
+  return `<div class="meter">
+    <div class="meter-bar"><div class="meter-fill" style="width:${g.lock.score}%; background:linear-gradient(90deg,${color}88,${color})"></div></div>
+    <div class="meter-num" style="color:${color}">${g.lock.score} ${g.lock.gradeEmoji}</div>
+  </div>`;
+}
+
+// ---------- FULL BOARD ----------
+function renderBoard(){
+  const el = document.getElementById('tab-board');
+  if (!BOARD || !BOARD.games.length) { el.innerHTML = emptyState('🔬','Scanning the slate…'); return; }
+  el.innerHTML = '<div class="grid">' + BOARD.games.map(g => {
+    const c = gradeColor[g.lock.grade];
+    const inj = g.injuries.filter(x=>x.status==='Out'||x.status==='Doubtful');
+    const injHtml = inj.length
+      ? `<div class="inj-note">🩺 ${esc(inj[0].player)} (${esc(inj[0].status)})</div>`
+      : '';
+    return `
+    <div class="card g-${g.lock.grade}">
+      <div class="card-top">
+        <div><span class="grade-badge">${g.lock.gradeEmoji}</span> <span class="grade-label">${g.lock.grade}-GRADE</span></div>
+        <span class="sport-tag">${sportEmoji(g.sport)} ${esc(g.sport.toUpperCase())}</span>
+      </div>
+      <div class="matchup">
+        <div class="side"><img src="${esc(g.away.logo)}"><div class="ab">${esc(g.away.abbr)}</div>${g.favoriteAbbr===g.away.abbr?'<div class="fav-tag">FAV</div>':''}</div>
+        <div class="mid">
+          ${g.status==='in' ? `<div class="score">${esc(g.away.score??'-')} – ${esc(g.home.score??'-')}</div><div class="live">● LIVE</div>` : `<div class="time">${esc(fmtTime(g.start))}</div>`}
+        </div>
+        <div class="side"><img src="${esc(g.home.logo)}"><div class="ab">${esc(g.home.abbr)}</div>${g.favoriteAbbr===g.home.abbr?'<div class="fav-tag">FAV</div>':''}</div>
+      </div>
+      <div class="odds-row">
+        <div class="odds-item"><div class="k">SPREAD</div><div class="v">${g.spread!==null?esc((g.favoriteAbbr===g.away.abbr?'AW -':'HM +')+Math.abs(g.spread).toFixed(1)):'—'}</div></div>
+        <div class="odds-item"><div class="k">TOTAL</div><div class="v">${g.total!==null?esc(g.total):'—'}</div></div>
+        <div class="odds-item"><div class="k">BOOK</div><div class="v" style="font-size:.8em">${esc(g.odds?.provider||'—')}</div></div>
+      </div>
+      ${injHtml}
+      ${meter(g,c)}
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ---------- BET MAPS ----------
+function renderMaps(){
+  const el = document.getElementById('tab-maps');
+  if (!MAPS || !MAPS.maps.length) { el.innerHTML = emptyState('🗺️','Building bet maps…'); return; }
+  el.innerHTML = MAPS.maps.map(m => {
+    const c = gradeColor[m.grade] || '#5f7292';
+    return `
+    <div class="betmap" style="border-color:${c}33">
+      <h3><img src="${esc(m.favorite?.logo || m.underdog?.logo || '')}"> ${esc(m.title)} <span style="color:${c}">${m.gradeEmoji||''} ${m.grade} · ${m.score}</span></h3>
+      <div class="map-visual">
+        <div class="map-side">${m.underdog?`<img src="${esc(m.underdog.logo)}"><div class="ab">${esc(m.underdog.abbr)}</div><div class="lbl" style="color:#54a0ff">UNDERDOG</div>`:'<div class="lbl">EVEN</div>'}</div>
+        <div style="flex:1; text-align:center">
+          <div class="map-mid"><div class="arr">${m.favorite?'➜':'⚖️'}</div><div class="lbl">${m.favorite?'MONEY FLOWS':'PICKEM'}</div></div>
+          <div style="margin-top:10px; font-family:monospace; color:${c}">${esc(m.meter)}</div>
+        </div>
+        <div class="map-side">${m.favorite?`<img src="${esc(m.favorite.logo)}"><div class="ab">${esc(m.favorite.abbr)}</div><div class="lbl" style="color:#ff9f43">FAVORITE</div>`:'<div class="lbl">EVEN</div>'}</div>
+      </div>
+      <div class="snipe-list">${m.snipes.map(s=>`
+        <div class="snipe"><div class="type">${s.type}</div><div class="pick">${esc(s.pick)}</div><div class="why">${esc(s.why)}</div></div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- INJURY RADAR ----------
+function renderInjuries(){
+  const el = document.getElementById('tab-injuries');
+  const teams = [];
+  for (const [sport, list] of Object.entries(INJ||{})) {
+    list.forEach(x => teams.push({...x, sport}));
+  }
+  const important = teams.filter(x=>['Out','Doubtful','Questionable'].includes(x.status)).slice(0,60);
+  if (!important.length) { el.innerHTML = emptyState('🩺','Injury wire is quiet right now.'); return; }
+  el.innerHTML = '<div class="inj-grid">' + important.map(x=>`
+    <div class="inj-card">
+      <div class="st ${x.status.toLowerCase()}">● ${esc(x.status.toUpperCase())} · ${sportEmoji(x.sport)} ${esc(x.sport.toUpperCase())}</div>
+      <div class="pl">${esc(x.player)}</div>
+      <div class="tm">${esc(x.teamName||x.teamAbbr)}</div>
+      ${x.detail?`<div class="dt">${esc(x.detail.slice(0,140))}</div>`:''}
+    </div>`).join('') + '</div>';
+}
+
+function sportEmoji(s){ return {nba:'🏀',nfl:'🏈',cfb:'🎓',nhl:'🏒',mlb:'⚾',cbb:'🏀'}[s]||'🏆'; }
+function emptyState(icon,msg){ return `<div class="empty"><div class="big">${icon}</div>${esc(msg)}</div>`; }
+
+// ---------- RENDER + REFRESH ----------
+async function loadAll(){
+  try {
+    const [b,m,i] = await Promise.all([
+      fetch('api/board?password='+encodeURIComponent(PW)).then(r=>r.json()),
+      fetch('api/betmaps?password='+encodeURIComponent(PW)).then(r=>r.json()),
+      fetch('api/injuries?password='+encodeURIComponent(PW)).then(r=>r.json()),
+    ]);
+    BOARD=b; MAPS=m; INJ=i;
+    if (b.lastScrape) {
+      const ago = Math.round((Date.now()-b.lastScrape)/1000);
+      document.getElementById('upd').textContent = `data ${ago}s old · auto-refresh 30s`;
+      document.getElementById('livepill').textContent = '● LIVE';
+    }
+    render();
+  } catch(e) { console.error(e); }
+}
+
+function render(){
+  renderSnipes(); renderBoard(); renderMaps(); renderInjuries();
+  if (MAPS?.chart) document.getElementById('chart').textContent = MAPS.chart;
+}
+
+// auto-refresh every 30s
+setInterval(loadAll, 30000);
+if (PW) { document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; loadAll(); }
+</script>
+</body>
+</html>
